@@ -122,4 +122,17 @@ export const TABS = [
       { cite: "Pescetelli, N., &amp; Yeung, N. (2021). The role of decision confidence in advice-taking and trust formation. <i>Journal of Experimental Psychology: General</i>, 150(3), 507–526. The dots task, and learning whom to trust without feedback.", url: "https://doi.org/10.1037/xge0000960" },
     ],
   },
+  {
+    id: "rogers",
+    title: "Rogers' paradox",
+    subtitle: "Copying, and who pays to learn",
+    load: () => import("./rogers.js"),
+    refs: [
+      { cite: "Rogers, A. R. (1988). Does biology constrain culture? <i>American Anthropologist</i>, 90(4), 819–831. The paradox.", url: "https://doi.org/10.1525/aa.1988.90.4.02a00030" },
+      { cite: "Boyd, R., &amp; Richerson, P. J. (1995). Why does culture increase human adaptability? <i>Ethology and Sociobiology</i>, 16(2), 125–143. The version of the model this tab is built on.", url: "https://doi.org/10.1016/0162-3095(94)00073-G" },
+      { cite: "Enquist, M., Eriksson, K., &amp; Ghirlanda, S. (2007). Critical social learning: A solution to Rogers's paradox of nonadaptive culture. <i>American Anthropologist</i>, 109(4), 727–734. The critical social learners.", url: "https://doi.org/10.1525/aa.2007.109.4.727" },
+      { cite: "Laland, K. N. (2004). Social learning strategies. <i>Learning &amp; Behavior</i>, 32(1), 4–14.", url: "https://doi.org/10.3758/BF03196002" },
+      { cite: "Rendell, L., Boyd, R., Cownden, D., Enquist, M., Eriksson, K., Feldman, M. W., Fogarty, L., Ghirlanda, S., Lillicrap, T., &amp; Laland, K. N. (2010). Why copy others? Insights from the social learning strategies tournament. <i>Science</i>, 328(5975), 208–213.", url: "https://doi.org/10.1126/science.1184719" },
+    ],
+  },
 ];
