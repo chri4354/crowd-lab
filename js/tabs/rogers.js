@@ -25,7 +25,7 @@ const W_BASE = 1, B = 1;
 // run 6 is a typical run: copiers settle near the equilibrium share
 const FIRST_SEED = 6;
 
-const W = 900, H = 330;
+const W = 900, H = 316;
 const CW = 900, CH = 230, CM = { l: 64, r: 24, t: 16, b: 44 };
 const COL = { I: "var(--series-1, #3B4BE4)", S: "var(--series-2, #e2612c)", K: "var(--series-3, #12966a)" };
 const NAME = { I: "individual learners", S: "social learners", K: "critical social learners" };
@@ -48,8 +48,18 @@ export function mount(el) {
     </header>
     <div class="layout">
       <div>
-        <div class="card stage-card"><svg class="pop" viewBox="0 0 ${W} ${H}" role="img" aria-label="The population: one dot per person, coloured by how they learn"></svg></div>
+        <div class="card stage-card">
+          <svg class="pop" viewBox="0 0 ${W} ${H}" role="img" aria-label="The population: one dot per person, coloured by how they learn"></svg>
+          <div class="chart-legend pop-legend" style="justify-content:center;margin-top:.3rem"></div>
+        </div>
         <div class="readouts"></div>
+        <div class="card chart-card model-card">
+          <h2>How the model works</h2>
+          <p class="note" style="margin-top:0"><b>The world.</b> At any time, one behaviour is the right one. Think of a village where, each generation, one crop grows best in the fields. Each generation there is a chance <b>u</b> that conditions change and a different behaviour becomes the right one. Nobody is told when this happens.</p>
+          <p class="note"><b>Payoffs.</b> Everyone gets a base payoff of 1, whatever they do: it stands for the rest of life. The right behaviour adds <b>b</b> = 1. Learning for yourself costs <b>c</b>, taken off the payoff.</p>
+          <p class="note"><b>Children.</b> Each generation has ${N} people. The next generation is drawn in proportion to payoff, so people who earn more have more children, and children learn the way their parent learned. A way of learning that pays more spreads.</p>
+          <p class="note"><b>Three ways to learn.</b> <span style="color:var(--series-1)">●</span> <b>Individual learners</b> find the right behaviour by trial and error. They pay c and are always right. <span style="color:var(--series-2)">●</span> <b>Social learners</b> copy a random person from the last generation. They pay nothing, and are right only if that person was right and the world has not changed since. <span style="color:var(--series-3)">●</span> <b>Critical social learners</b> copy first, check whether it works, and if it does not, learn for themselves and pay c.</p>
+        </div>
         <div class="card chart-card formula-card">
           <h2>What each strategy can expect to earn next generation</h2>
           <div class="formula"></div>
@@ -317,8 +327,16 @@ function drawPop() {
   if (w.t && w.changed)
     svg.append("text").attr("class", "hand").attr("x", W / 2).attr("y", 68).attr("text-anchor", "middle").attr("font-size", 24)
       .style("fill", "var(--wrong)").text("The world just changed: everything copied from the last generation is out of date");
-  svg.append("text").attr("x", W / 2).attr("y", H - 6).attr("text-anchor", "middle").attr("font-size", 17).style("fill", "var(--ink-soft)")
-    .text("blue: individual learner · orange: social learner · green: critical social learner · hollow: behaviour out of date");
+  drawPopLegend();
+}
+
+// a dot like the ones in the grid: filled when the behaviour is right, hollow when out of date
+const dot = (colour, ok) => `<span aria-hidden="true" style="display:inline-block;width:15px;height:15px;border-radius:50%;box-sizing:border-box;vertical-align:-2px;margin-right:.35rem;background:${ok ? colour : "var(--card)"};border:${ok ? "0" : `2.5px solid ${colour}`}"></span>`;
+function drawPopLegend() {
+  const items = [[COL.I, true, "individual learner (always right)"]];
+  if (S.social) items.push([COL.S, true, "social learner, right"], [COL.S, false, "social learner, out of date"]);
+  if (S.critical) items.push([COL.K, true, "critical social learner"]);
+  root.querySelector(".pop-legend").innerHTML = items.map(([c, ok, label]) => `<span class="key">${dot(c, ok)}${label}</span>`).join("");
 }
 
 const last1 = () => S.world.hist[S.world.hist.length - 1];
@@ -451,36 +469,50 @@ const PLAY = '[data-tour="play"]';
 const waitRun = (until, prompt) => ({ event: "run-over", target: PLAY, until, prompt });
 
 export const story = [
-  { target: [".stage-card", ".readouts"], reveal: [".stage-card", ".controls", ".readouts"], setup: () => storyPreset("alone"),
-    text: `<p><b>A changing world.</b> One behaviour fits the world, and each generation the world changes with a chance of 20%. After a change, everything learned before is out of date.</p>
-           <p>Each dot is a person. To start with, all ${N} are <b>individual learners</b>: they pay a cost of 0.4 to find the right behaviour, and are always right. Everyone gets 1, the right behaviour adds 1, so each earns 1 + 1 − 0.4 = 1.6.</p>` },
+  { target: ".tab-head", setup: () => storyPreset("alone"),
+    text: `<p><b>The question.</b> People learn a lot by copying others. Copying is cheap, so it seems obvious that a group where people copy each other does better than one where everyone works things out alone.</p>
+           <p>Alan Rogers (1988) built a simple model that says this is not true. This walkthrough builds his model one piece at a time, then shows what goes wrong and how it can be fixed.</p>` },
+  { target: [".model-card", '[data-tour="u"]'], reveal: [".model-card", ".controls"],
+    text: `<p><b>The world.</b> At any time, one behaviour is the right one. Think of a village where, each generation, one crop grows best in the fields.</p>
+           <p>Each generation there is a chance <b>u</b> that conditions change, and a different crop becomes the right one. Here u = 20%: on average the world changes once every five generations. Nobody is told when it happens.</p>` },
+  { target: [".model-card"],
+    text: `<p><b>Payoffs.</b> Everyone gets a base payoff of 1, whatever they plant. It stands for the rest of life, so being wrong costs something but is not fatal. Planting the right crop adds <b>b</b> = 1.</p>
+           <p><b>Payoff decides children.</b> The next generation is drawn in proportion to payoff, and children learn the way their parent learned. So whichever way of learning pays more becomes more common over the generations.</p>` },
+  { target: [".stage-card", '[data-tour="c"]'], reveal: [".stage-card", ".readouts"],
+    text: `<p><b>Individual learners</b> find the right crop by trial and error, say by testing a few plots. This costs <b>c</b> = 0.4 of their payoff, and they are always right. Each earns 1 + 1 − 0.4 = <b>1.6</b>.</p>
+           <p>Each dot is one person. For now all ${N} are individual learners: blue and filled, because they are right. This population earns 1.6 every generation, whatever the world does. Keep that number in mind: it is the benchmark.</p>` },
   { target: ['[data-tour="social"]', PLAY], reveal: [".shares-card"],
-    text: `<p>Now let in a few <b>social learners</b>. They do not pay. They copy a random member of the last generation, and are right if that person was right and the world has not changed since.</p>
-           <p>Each generation, people have children in proportion to what they earn. Turn <b>Social learners</b> on, then click <b>Play</b>.</p>`,
+    text: `<p><b>Social learners</b> skip the trials. Each picks a random person from the last generation and plants what they planted. Copying is free.</p>
+           <p>It works only if the person copied was right <i>and</i> the world has not changed since. A social learner with the wrong crop is drawn hollow.</p>
+           <p>A few appear. Turn <b>Social learners</b> on, then click <b>Play</b>.</p>`,
     waitFor: waitRun(() => S.social && !S.critical, "Turn Social learners on, then Play, and wait for generation 200.") },
-  { target: [".shares-card", ".formula-card"], reveal: [".formula-card"], setup: () => storyFinish("rogers"),
-    text: () => `<p>Social learners spread, then stopped spreading. Their share rises and falls with the changes in the world, and over the last 100 generations it averaged ${Math.round(tailMean("S") * 100)}%.</p>
-                 <p>While they are rare, they copy individual learners and are right 80% of the time: 1 + 0.8 = 1.8, more than 1.6. As they spread, they copy each other more and more, and <i>p</i>, the share of the last generation that was right, falls. They stop spreading where copying pays exactly what learning pays: Rogers' equilibrium, ${Math.round(equilibrium(PRESETS.rogers) * 100)}%.</p>` },
+  { target: [".stage-card", ".shares-card"], setup: () => storyFinish("rogers"),
+    text: () => `<p>Social learners spread quickly at first, then stopped spreading. Their share rises and falls with the changes in the world. Over the last 100 generations it averaged ${Math.round(tailMean("S") * 100)}%.</p>
+                 <p>Why did copying not take over, if it is free?</p>` },
+  { target: ".formula-card", reveal: [".formula-card"],
+    text: `<p><b>Why they stop.</b> A social learner earns 1 + 1 · (1 − u) · <i>p</i>, where <i>p</i> is the share of people they might copy who are right.</p>
+           <p>When social learners are rare, almost everyone they copy is an individual learner, so <i>p</i> is close to 1. They are right whenever the world has not changed: 80% of the time. They earn 1.8, more than 1.6, so they spread.</p>
+           <p>As they spread, they increasingly copy other social learners, some of whom are out of date, so <i>p</i> falls. When their payoff falls to 1.6 they stop spreading. Rogers calls that point the equilibrium: here, ${Math.round(equilibrium(PRESETS.rogers) * 100)}% social learners.</p>` },
   { target: [".stage-card", '[data-tour="change"]'], reveal: [".pay-card"],
-    text: `<p>Watch one change. Click <b>Change the world now</b>.</p>`,
+    text: `<p>Now watch what happens when the world changes. Click <b>Change the world now</b>.</p>`,
     waitFor: { event: "click", target: '[data-tour="change"]', prompt: "Click Change the world now." },
     setup: () => { storyPreset("rogers"); for (let i = 0; i < 120; i++) stepWorld(S.world, params()); while (S.world.changed && !done()) stepWorld(S.world, params()); draw(); } },
   { target: [".stage-card", ".pay-card"],
-    text: () => `<p>Every social learner went hollow at once. They copied the last generation, and everything the last generation knew is now out of date. Individual learners paid to learn, so they are still right.</p>
-                 <p>The mean payoff this generation fell to ${fmt(last1().pay, 2)}. The faint red lines on the payoff chart mark every change in this run.</p>` },
+    text: () => `<p>Every social learner went hollow at once. They all copied the last generation, and what the last generation knew is now out of date. Individual learners paid to learn this generation, so they are still right.</p>
+                 <p>The mean payoff fell to ${fmt(last1().pay, 2)}. On the payoff chart, the faint red lines mark every change in this run.</p>` },
   { target: ".pay-card", setup: () => storyFinish("rogers"),
-    text: () => `<p><b>The paradox.</b> Between changes, a population with copiers earns more than 1.6. After each change it earns less. Averaged over the whole run it earned ${fmt(S.world.hist[GENS].avg, 2)}, close to the 1.6 of a population with no copying at all. (Most runs end a little above 1.6, because the population rarely sits exactly at the equilibrium.)</p>
-                 <p>Copying spread because it paid each copier. But the group as a whole gained almost nothing. Copiers live off what individual learners find out.</p>` },
+    text: () => `<p><b>The paradox.</b> Between changes, a population with social learners earns more than 1.6. Just after each change it earns less. Averaged over the whole run it earned ${fmt(S.world.hist[GENS].avg, 2)}, close to the 1.6 of a population where nobody copies. (Most runs end a little above 1.6, because the population rarely sits exactly at the equilibrium.)</p>
+                 <p>Copying spread because it paid each person who did it. But the group as a whole gained almost nothing. Social learners live off what individual learners find out, and add nothing of their own.</p>` },
   { target: ['[data-tour="critical"]', PLAY], setup: () => storyPreset("rogers"),
-    text: `<p>The way out (Enquist, Eriksson and Ghirlanda, 2007): <b>critical social learners</b>. They copy first. If the copy does not work, they learn for themselves and pay the cost.</p>
+    text: `<p><b>The way out</b> (Enquist, Eriksson and Ghirlanda, 2007). <b>Critical social learners</b> copy first, then check whether the copy works. If it does, they paid nothing. If it does not, they learn for themselves and pay c.</p>
            <p>Turn <b>Critical social learners</b> on, then click <b>Play</b>.</p>`,
     waitFor: waitRun(() => S.social && S.critical, "Turn Critical social learners on, then Play, and wait for generation 200.") },
   { target: [".shares-card", ".pay-card"], setup: () => storyFinish("critical"),
-    text: () => `<p>Critical learners took over: ${Math.round(tailMean("K") * 100)}% of the population over the last 100 generations. The average payoff was ${fmt(S.world.hist[GENS].avg, 2)}, above 1.6.</p>
-                 <p>They pay to learn only when copying lets them down, which is just after the world changes. So the population's information stays up to date, and copying stays worth doing. Rendell's tournament winner did something similar: it learned when payoffs dropped.</p>` },
+    text: () => `<p>Critical learners took over: ${Math.round(tailMean("K") * 100)}% of the population over the last 100 generations. The average payoff was ${fmt(S.world.hist[GENS].avg, 2)}, well above 1.6.</p>
+                 <p>They pay to learn only when copying lets them down, which is just after the world changes. So the population's knowledge stays up to date, and copying stays worth doing. Rendell's tournament winner did something similar: it learned when its payoffs dropped.</p>` },
   { target: ['[data-tour="c"]', '[data-tour="u"]'], reveal: [".about-card"], setup: () => storyPreset("rogers"),
-    text: `<p><b>Your turn.</b> Move the cost of learning and the chance of change, and click Play.</p>
-           <p>What happens when the world never changes? What happens when learning is cheaper than the risk of an out-of-date copy? The formula card says what to expect before you run it.</p>` },
+    text: `<p><b>Your turn.</b> The two sliders are the model's two parameters. <b>c</b> is how expensive it is to learn for yourself. <b>u</b> is how often the world changes.</p>
+           <p>Try making the world never change (u = 0). Then try making learning cheap, with c below u. The formula card says what to expect before you click Play.</p>` },
 ];
 
 // for checking the model outside the page
