@@ -135,4 +135,13 @@ export const TABS = [
       { cite: "Rendell, L., Boyd, R., Cownden, D., Enquist, M., Eriksson, K., Feldman, M. W., Fogarty, L., Ghirlanda, S., Lillicrap, T., &amp; Laland, K. N. (2010). Why copy others? Insights from the social learning strategies tournament. <i>Science</i>, 328(5975), 208–213.", url: "https://doi.org/10.1126/science.1184719" },
     ],
   },
+  {
+    id: "musiclab",
+    title: "Salganik's Music Lab",
+    subtitle: "Hits, luck and parallel worlds",
+    load: () => import("./musiclab.js"),
+    refs: [
+      { cite: "Salganik, M. J., Dodds, P. S., &amp; Watts, D. J. (2006). Experimental study of inequality and unpredictability in an artificial cultural market. <i>Science</i>, 311(5762), 854–856. The experiment. The model in this tab is ours.", url: "https://doi.org/10.1126/science.1121066" },
+    ],
+  },
 ];

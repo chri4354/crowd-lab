@@ -187,3 +187,32 @@ svg .grid line { stroke: var(--line); stroke-dasharray: 2 4; }
 .answers-grid button { padding: .45rem .3rem; font-size: .85rem; border-radius: 12px; }
 .answers-grid button[disabled] { opacity: .4; cursor: default; transform: none; }
 @media (max-width: 760px) { .answers-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Music Lab: the songs to sign, and the eight worlds */
+.ml-run { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; margin-bottom: .8rem; }
+.ml-run .control { flex: 1 1 16rem; }
+.ml-run button[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+.ml-songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 45%), 1fr)); gap: .5rem; }
+.ml-song { display: grid; grid-template-columns: 1fr auto; gap: .15rem .5rem; padding: .4rem .7rem; border-radius: 12px; font-size: .9rem; text-align: left; }
+.ml-song .ml-q { color: var(--ink-soft); }
+.ml-song .ml-bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--paper-2); overflow: hidden; }
+.ml-song .ml-bar span { display: block; height: 100%; background: var(--person); }
+.ml-song[aria-pressed="true"] { background: var(--crowd); color: #2b2a33; }
+.ml-song[aria-pressed="true"] .ml-q { color: #2b2a33; }
+.ml-song[aria-pressed="true"] .ml-bar { background: rgba(255, 255, 255, .55); }
+.ml-song[aria-pressed="true"] .ml-bar span { background: #2b2a33; }
+.ml-worlds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.ml-world { border: 2px solid var(--line); border-radius: 12px; padding: .35rem .5rem; min-width: 0; }
+.ml-world svg { display: block; width: 100%; height: auto; }
+.ml-world-head { font-family: var(--hand); font-size: 1.1rem; line-height: 1.1; }
+.ml-world-foot { font-size: .78rem; font-weight: 700; line-height: 1.25; min-height: 2.5em; }
+.ml-world-foot.yours { text-decoration: underline; text-decoration-color: var(--crowd); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.ml-world.dark { background: var(--ink-soft); border-color: var(--ink-soft); }
+.ml-world.dark .ml-world-head { color: var(--card); }
+.ml-scroll { overflow-x: auto; }
+.ml-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.ml-table th { text-align: left; color: var(--ink-soft); font-size: .82rem; }
+.ml-table th, .ml-table td { padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--line); }
+.controls button[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+@media (max-width: 760px) { .ml-worlds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .layout:has(.ml-worlds) { grid-template-columns: minmax(0, 1fr); } }
